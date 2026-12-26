@@ -39,26 +39,61 @@ import matplotlib.pyplot as plt
 
 
 def prepare_data_for_clustering(file_path: str) -> pd.DataFrame:
-    # Write here your code
-    pass
+    df = pd.read_csv(file_path)
+
+    # Columna d'índex sobrant (p. ex. "Unnamed: 0") i duplicats
+    df = df.loc[:, ~df.columns.str.startswith("Unnamed")]
+    df = df.drop_duplicates().reset_index(drop=True)
+
+    num_cols = df.select_dtypes(include="number").columns
+    cat_cols = df.select_dtypes(exclude="number").columns
+
+    # Buits: mediana en numèriques; "unknown" en categòriques
+    df[num_cols] = df[num_cols].fillna(df[num_cols].median())
+    df[cat_cols] = df[cat_cols].fillna("unknown").astype(str)
+
+    # Categòriques -> dummies; KMeans usa distàncies, així que cal escalar
+    df = pd.get_dummies(df, columns=list(cat_cols), dtype=float)
+    scaled = StandardScaler().fit_transform(df)
+    return pd.DataFrame(scaled, columns=df.columns)
 
 
 def perform_kmeans_clustering(data: np.ndarray, n_clusters: int) -> np.ndarray:
-    # Write here your code
-    pass
+    X = np.asarray(data, dtype=float)
+    if not 1 <= n_clusters <= len(X):
+        raise ValueError(f"n_clusters ha d'estar entre 1 i {len(X)}")
+    kmeans = KMeans(n_clusters=n_clusters, n_init=10, random_state=42)
+    return kmeans.fit_predict(X)
 
 
 def visualize_clusters(
     data: np.ndarray, labels: np.ndarray, is_testing_execution: bool = False
 ) -> Tuple[np.ndarray, plt.Figure, plt.Axes]:
-    # Write here your code
-    pass
+    X = np.asarray(data, dtype=float)
+    pca = PCA(n_components=2, random_state=42)
+    data_reduced = pca.fit_transform(X)
 
+    fig, ax = plt.subplots(figsize=(9, 6))
+    scatter = ax.scatter(data_reduced[:, 0], data_reduced[:, 1], c=labels,
+                         cmap="tab10", alpha=0.7, edgecolor="k", linewidth=0.3)
+    for c in np.unique(labels):
+        cx, cy = data_reduced[labels == c].mean(axis=0)
+        ax.scatter(cx, cy, marker="X", s=200, c="red", edgecolor="k", zorder=3)
+    ax.legend(*scatter.legend_elements(), title="Cluster", loc="best")
+    ev = pca.explained_variance_ratio_
+    ax.set_xlabel(f"PC1 ({ev[0]:.1%} de la variància)")
+    ax.set_ylabel(f"PC2 ({ev[1]:.1%} de la variància)")
+    ax.set_title("Clusters KMeans (projecció PCA)")
+    fig.tight_layout()
+
+    if not is_testing_execution:
+        plt.show()
+    return data_reduced, fig, ax
 
 # Para probar el código, desconmenta las siguientes líneas
-# if __name__ == '__main__':
-#     current_dir = Path(__file__).parent
-#     file_path = current_dir / 'data/german_credit_data.csv'
-#     data = prepare_data_for_clustering(file_path)
-#     labels = perform_kmeans_clustering(data, 5)
-#     data_reduced, fig, ax = visualize_clusters(data, labels, False)
+if __name__ == '__main__':
+    current_dir = Path(__file__).parent
+    file_path = current_dir / 'data/german_credit_data.csv'
+    data = prepare_data_for_clustering(file_path)
+    labels = perform_kmeans_clustering(data, 5)
+    data_reduced, fig, ax = visualize_clusters(data, labels, False)

@@ -39,18 +39,26 @@ from scipy import stats
 def calculate_pearson_correlation(
     file_path: str, var1: str, var2: str
 ) -> (float, float):
-    # Write here your code
-    pass
+    df = pd.read_csv(file_path, skiprows=14)
+    missing = [v for v in (var1, var2) if v not in df.columns]
+    if missing:
+        raise KeyError(f"Columnes inexistents: {missing}. Disponibles: {df.columns.tolist()}")
+
+    data = df[[var1, var2]].dropna()
+    result = stats.pearsonr(data[var1], data[var2])
+    return float(result[0]), float(result[1])
 
 
 # Para probar el código, descomenta las siguientes líneas
-# if __name__ == "__main__":
-#     current_dir = Path(__file__).parent
-#     HOUSING_CSV_PATH = current_dir / 'data/housing.csv'
-#     variable_1 = 'MEDV'
-#     variable_2 = 'RM'
-#     correlation, p_value = calculate_pearson_correlation(HOUSING_CSV_PATH, variable_1, variable_2)
+if __name__ == "__main__":
+    current_dir = Path(__file__).parent
+    HOUSING_CSV_PATH = current_dir / "data/housing.csv"
+    variable_1 = "MEDV"
+    variable_2 = "RM"
+    correlation, p_value = calculate_pearson_correlation(
+        HOUSING_CSV_PATH, variable_1, variable_2
+    )
 
-#     # Mostrar el coeficiente de correlación de Pearson y el valor p
-#     print(f'Columnas comparadas: {variable_1} y {variable_2}')
-#     print(f'Correlación de Pearson: {correlation}, Valor p: {p_value}')
+    print(f"Columnes comparades: {variable_1} i {variable_2}")
+    print(f"Correlació de Pearson: {correlation}, Valor p: {p_value}")
+    

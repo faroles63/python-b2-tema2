@@ -35,34 +35,38 @@ import pandas as pd
 from scipy import stats
 
 
-def calculate_mean(file_path: str) -> float:
-    # Write here your code
-    pass
+def _read_grades(file_path: str):
+    df = pd.read_csv(file_path)
+    # Només columnes numèriques; s'aplanen en una sola sèrie de qualificacions
+    values = df.select_dtypes(include="number").to_numpy().ravel()
+    return values[~pd.isna(values)]
 
 
 def calculate_mean(file_path: str) -> float:
-    # Write here your code
-    pass
+    return float(stats.tmean(_read_grades(file_path)))
+
+
+def calculate_variance(file_path: str) -> float:
+    return float(stats.moment(_read_grades(file_path), moment=2))
 
 
 def calculate_skewness(file_path: str) -> float:
-    # Write here your code
-    pass
+    return float(stats.skew(_read_grades(file_path)))
 
 
 def calculate_kurtosis(file_path: str) -> float:
-    # Write here your code
-    pass
+    return float(stats.kurtosis(_read_grades(file_path)))
 
 
 # Para probar el código, descomenta las siguientes líneas
-# if __name__ == "__main__":
-#     current_dir = Path(__file__).parent
-#     FILE_PATH = current_dir / 'data/calificaciones.csv'
-#     mean = calculate_mean(FILE_PATH)
-#     variance = calculate_variance(FILE_PATH)
-#     skewness = calculate_skewness(FILE_PATH)
-#     kurtosis = calculate_kurtosis(FILE_PATH)
+if __name__ == "__main__":
+    current_dir = Path(__file__).parent
+    FILE_PATH = current_dir / "data/calificaciones.csv"
+    mean = calculate_mean(FILE_PATH)
+    variance = calculate_variance(FILE_PATH)
+    skewness = calculate_skewness(FILE_PATH)
+    kurtosis = calculate_kurtosis(FILE_PATH)
 
-#     # Mostrar los resultados calculados
-#     print(f'Media: {mean}, Varianza: {variance}, Asimetría: {skewness}, Curtosis: {kurtosis}')
+    print(f"Media: {mean}, Varianza: {variance}, Asimetría: {skewness}, Curtosis: {kurtosis}")
+
+
