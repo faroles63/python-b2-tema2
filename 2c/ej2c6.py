@@ -35,24 +35,42 @@ from sklearn.preprocessing import StandardScaler
 
 
 def prepare_data_for_pca(file_path: str) -> pd.DataFrame:
-    # Write here your code
-    pass
+    df = pd.read_csv(file_path, skiprows=14)
+    numeric = df.select_dtypes(include="number")
+    return numeric.dropna()
 
 
 def perform_pca(data: pd.DataFrame, n_components: int) -> PCA:
-    # Write here your code
-    pass
+    scaled = StandardScaler().fit_transform(data)
+    pca = PCA(n_components=n_components)
+    pca.fit(scaled)
+    return pca
 
 
 def plot_pca_results(pca: PCA) -> tuple:
-    # Write here your code
-    pass
+    ratios = pca.explained_variance_ratio_
+    components = range(1, len(ratios) + 1)
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+    ax.bar(components, ratios, alpha=0.7, label="Variància explicada")
+    ax.plot(components, ratios.cumsum(), marker="o", color="red",
+            label="Variància acumulada")
+    ax.set_xticks(list(components))
+    ax.set_xlabel("Component principal")
+    ax.set_ylabel("Proporció de variància explicada")
+    ax.set_title("Variància explicada per component (PCA)")
+    ax.legend()
+    plt.tight_layout()
+    plt.show()
+    return fig, ax
 
 
 # Para probar el código, descomenta las siguientes líneas
-# if __name__ == "__main__":
-#     current_dir = Path(__file__).parent
-#     FILE_PATH = current_dir / "data/housing.csv"
-#     dataset = prepare_data_for_pca(FILE_PATH)
-#     pca = perform_pca(dataset, 4)
-#     _, _ = plot_pca_results(pca)
+if __name__ == "__main__":
+    current_dir = Path(__file__).parent
+    FILE_PATH = current_dir / "data/housing.csv"
+    dataset = prepare_data_for_pca(FILE_PATH)
+    pca = perform_pca(dataset, 4)
+    print("Variància explicada:", pca.explained_variance_ratio_)
+    _, _ = plot_pca_results(pca)
+    

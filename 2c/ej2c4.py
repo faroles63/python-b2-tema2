@@ -34,29 +34,35 @@ import pandas as pd
 
 
 def group_and_aggregate(df, group_columns, agg_dict):
-    # Write here your code
-    pass
+    return df.groupby(group_columns).agg(agg_dict)
+
 
 def standardize_column_by_group(df, group_columns, column_to_standardize):
-    # Write here your code
-    pass
-
+    result = df.copy()
+    grouped = result.groupby(group_columns)[column_to_standardize]
+    mean = grouped.transform("mean")
+    std = grouped.transform("std")
+    # Si std és 0 o NaN (grup d'un sol element), el valor z queda a 0
+    z = (result[column_to_standardize] - mean) / std
+    result[f"{column_to_standardize}_standardized"] = z.replace(
+        [float("inf"), float("-inf")], 0
+    ).fillna(0)
+    return result
 
 # Para probar el código, descomenta las siguientes líneas y asegúrate de que el path al archivo sea correcto
-# if __name__ == "__main__":
-#     current_dir = Path(__file__).parent
-#     FILE_PATH = current_dir / "data/products.csv"
-#     df = pd.read_csv(FILE_PATH)
-#     group_columns = ["Category", "Brand"]
-#     agg_dict = {"Price": ["min", "max", "sum"], "Rating": ["mean"]}
+if __name__ == "__main__":
+    current_dir = Path(__file__).parent
+    FILE_PATH = current_dir / "data/products.csv"
+    df = pd.read_csv(FILE_PATH)
+    pd.set_option("display.max_columns", None)
 
-#     aggregated_df = group_and_aggregate(df, group_columns, agg_dict)
-#     print(aggregated_df)
+    group_columns = ["Category", "Brand"]
+    agg_dict = {"Price": ["min", "max", "sum"], "Rating": ["mean"]}
 
-#     group_columns = ["Category", "Brand"]
-#     column_to_standardize = "Rating"
+    aggregated_df = group_and_aggregate(df, group_columns, agg_dict)
+    print(aggregated_df)
 
-#     df_standardized = standardize_column_by_group(
-#         df, group_columns, column_to_standardize
-#     )
-#     print(df_standardized.head())
+    df_standardized = standardize_column_by_group(df, group_columns, "Rating")
+    print(df_standardized.head())
+    
+  

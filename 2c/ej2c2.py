@@ -42,28 +42,45 @@ import numpy as np
 
 
 def read_csv_basic(file_path: str) -> pd.DataFrame:
-    # Write here your code
-    pass
+    return pd.read_csv(file_path)
 
 
 def custom_dataframe_describe(df: pd.DataFrame) -> pd.DataFrame:
-    # Write here your code
-    pass
+    # Només columnes numèriques (les qualificacions)
+    numeric = df.select_dtypes(include=[np.number])
+
+    stats = {
+        "count": numeric.count(),
+        "mean": numeric.mean(),
+        "std": numeric.std(),          # ddof=1, igual que describe
+        "min": numeric.min(),
+        "25%": numeric.quantile(0.25),
+        "50%": numeric.median(),       # mediana
+        "75%": numeric.quantile(0.75),
+        "max": numeric.max(),
+    }
+    return pd.DataFrame(stats).T
 
 
 def pandas_dataframe_describe(df: pd.DataFrame) -> pd.DataFrame:
-    # Write here your code
-    pass
-
+    return df.describe()
 
 # Para probar el código, descomenta las siguientes líneas
-# if __name__ == "__main__":
-#     current_dir = Path(__file__).parent
-#     FILE_PATH = current_dir / "data/grades.csv"
-#     dataframe = read_csv_basic(FILE_PATH)
+if __name__ == "__main__":
+    current_dir = Path(__file__).parent
+    FILE_PATH = current_dir / "data/grades.csv"
+    dataframe = read_csv_basic(str(FILE_PATH))
 
-#     print("Custom Describe of the DataFrame:")
-#     print(custom_dataframe_describe(dataframe), end="\n\n")
+    custom = custom_dataframe_describe(dataframe)
+    builtin = pandas_dataframe_describe(dataframe)
 
-#     print("Pandas Describe of the DataFrame:")
-#     print(pandas_dataframe_describe(dataframe))
+    print("Custom Describe of the DataFrame:")
+    print(custom, end="\n\n")
+
+    print("Pandas Describe of the DataFrame:")
+    print(builtin, end="\n\n")
+
+    # Comprovació de coincidència entre ambdós enfocaments
+    print("Resultats idèntics:", np.allclose(custom.values, builtin.loc[custom.index].values))
+    
+    

@@ -47,38 +47,51 @@ import numpy as np
 
 
 def read_csv(filepath):
-    # Write here your code
-    pass
+    return pd.read_csv(filepath)
 
 
 def clean_dataframe(df):
-    # Write here your code
-    pass
+    cleaned = df.copy()
+    # Valors no vàlids i cadenes només amb espais -> NaN
+    cleaned = cleaned.replace(["Null", "-", "NA", "na"], np.nan)
+    cleaned = cleaned.replace(r"^\s*$", np.nan, regex=True)
+
+    # Conversió a numèric de totes les columnes menys la primera
+    for col in cleaned.columns[1:]:
+        cleaned[col] = pd.to_numeric(cleaned[col], errors="coerce")
+    return cleaned
 
 
 def dropna_specific_row_in_column(df, column_name):
-    # Write here your code
-    pass
+    return df.dropna(subset=[column_name])
 
 
 def fillna_method(df, column_name, fill_method="ffill", fill_value=None, limit=1):
-    # Write here your code
-    pass
+    result = df.copy()
+    if fill_method == "ffill":
+        result[column_name] = result[column_name].ffill(limit=limit)
+    elif fill_method == "mean":
+        value = fill_value if fill_value is not None else result[column_name].mean()
+        result[column_name] = result[column_name].fillna(value)
+    else:
+        raise ValueError("fill_method ha de ser 'ffill' o 'mean'.")
+    return result
 
 
 # Para probar el código, descomenta las siguientes líneas y asegúrate de que el path al archivo sea correcto
-# if __name__ == "__main__":
-#     current_dir = Path(__file__).parent
-#     FILE_PATH = current_dir / "data/grades_na.csv"
-#     dataframe = read_csv(FILE_PATH)
-#     df_cleaned = clean_dataframe(dataframe)
-#     df_drop_na_rows = dropna_specific_row_in_column(df_cleaned, "Name")
-#     df_filled_column_ffill = fillna_method(
-#         df_drop_na_rows, "Hindi", fill_method="ffill", limit=1
-#     )
-#     df_filled_column_mean = fillna_method(
-#         df_filled_column_ffill, "Maths", fill_method="mean"
-#     )
+if __name__ == "__main__":
+    current_dir = Path(__file__).parent
+    FILE_PATH = current_dir / "data/grades_na.csv"
+    dataframe = read_csv(FILE_PATH)
+    df_cleaned = clean_dataframe(dataframe)
+    df_drop_na_rows = dropna_specific_row_in_column(df_cleaned, "Name")
+    df_filled_column_ffill = fillna_method(
+        df_drop_na_rows, "Hindi", fill_method="ffill", limit=1
+    )
+    df_filled_column_mean = fillna_method(
+        df_filled_column_ffill, "Maths", fill_method="mean"
+    )
 
-#     print(dataframe.head())
-#     print(df_filled_column_mean.head())
+    pd.set_option("display.max_columns", None)
+    print(dataframe.head())
+    print(df_filled_column_mean.head())

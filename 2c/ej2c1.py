@@ -38,30 +38,60 @@ import pandas as pd
 def select_rows_and_columns(
     df: pd.DataFrame, columns: Union[List[str], List[int]], rows: Optional[slice] = None
 ) -> pd.DataFrame:
-    # Write here your code
-    pass
+    if rows is None:
+        rows = slice(None)  # totes les files
+
+    if not columns:
+        return df.iloc[rows, :].copy()
+
+    if all(isinstance(c, int) and not isinstance(c, bool) for c in columns):
+        # Selecció per índex de columna (posició)
+        return df.iloc[rows, columns].copy()
+
+    if all(isinstance(c, str) for c in columns):
+        # Selecció per nom de columna (comprovant que existeixin)
+        missing = [c for c in columns if c not in df.columns]
+        if missing:
+            raise KeyError(f"Columnes inexistents: {missing}")
+        # Les files es tallen per posició, i les columnes per nom
+        return df.iloc[rows][columns].copy()
+
+    raise TypeError("'columns' ha de ser una llista de str o una llista d'int, no barrejats.")
 
 
 def select_rows_with_conditions(
     df: pd.DataFrame, conditions: Union[str, List[str]]
 ) -> pd.DataFrame:
-    # Write here your code
-    pass
+    if isinstance(conditions, str):
+        conditions = [conditions]
+    if not conditions:
+        return df.copy()
+
+    # Totes les condicions s'han de complir (AND)
+    query = " and ".join(f"({c})" for c in conditions)
+    return df.query(query)
+
 
 
 # Para probar el código, descomenta las siguientes líneas y asegúrate de tener un archivo CSV 'data/grades.csv'
-# if __name__ == "__main__":
-#     current_dir = Path(__file__).parent
-#     FILE_PATH = current_dir / "data/grades.csv"
-#     df_grades = pd.read_csv(FILE_PATH)
-#     selected_columns_and_rows = select_rows_and_columns(
-#         df_grades, ["Name", "Maths", "History"], rows=slice(5, 10)
-#     )
-#     selected_rows = select_rows_with_conditions(
-#         df_grades, ["English > 50", "Maths >= 60", "Geography > 55"]
-#     )
-#     print("DataFrame Original:\n", df_grades.head())
-#     print(
-#         "DataFrame with Selected Columns and Rows:\n", selected_columns_and_rows.head()
-#     )
-#     print("DataFrame with Rows that Meet Conditions:\n", selected_rows.head())
+
+if __name__ == "__main__":
+    current_dir = Path(__file__).parent
+    FILE_PATH = current_dir / "data/grades.csv"
+    df_grades = pd.read_csv(FILE_PATH)
+
+    selected_columns_and_rows = select_rows_and_columns(
+        df_grades, ["Name", "Maths", "History"], rows=slice(5, 10)
+    )
+    selected_by_index = select_rows_and_columns(df_grades, [0, 2, 3], rows=slice(0, 3))
+    selected_rows = select_rows_with_conditions(
+        df_grades, ["English > 50", "Maths >= 60", "Geography > 55"]
+    )
+
+    print("DataFrame Original:\n", df_grades.head())
+    print("Columnes i files seleccionades:\n", selected_columns_and_rows.head())
+    print("Columnes per índex:\n", selected_by_index)
+    print("Files que compleixen les condicions:\n", selected_rows.head())
+
+
+
