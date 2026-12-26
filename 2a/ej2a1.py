@@ -24,10 +24,18 @@ import numpy as np
 
 
 def simulate_dice_rolls(number: int) -> dict:
-    # Write here your code
-    pass
+    if number <= 0:
+        raise ValueError("number ha de ser un enter positiu")
+
+    # Simula tots els llançaments alhora (el límit superior de randint és exclusiu)
+    rolls = np.random.randint(1, 7, size=number)
+
+    # Compta les aparicions de cada cara (índexs 1..6)
+    counts = np.bincount(rolls, minlength=7)[1:]
+
+    return {face: int(count) / number for face, count in zip(range(1, 7), counts)}
 
 
 # Si quieres probar tu código, descomenta las siguientes líneas y ejecuta el script
-# num_rolls = 10000
-# print(simulate_dice_rolls(num_rolls))
+num_rolls = 10000
+print(simulate_dice_rolls(num_rolls))

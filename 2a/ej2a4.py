@@ -55,17 +55,53 @@ import typing as t
 def compare_monthly_sales(
     sales_year1: list, sales_year2: list, sales_year3: list, months: list
 ) -> t.Tuple[plt.Figure, plt.Axes, plt.Axes]:
-    # Write here your code
-    pass
+    x = np.arange(len(months))
+    width = 0.35
+
+    # Figura amb dues subfigures: barres + línies, i pastís
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(15, 6), gridspec_kw={"width_ratios": [2, 1]}
+    )
+
+    # Gràfic de barres: vendes mensuals dels dos primers anys
+    ax1.bar(x - width / 2, sales_year1, width, label="2020", color="steelblue")
+    ax1.bar(x + width / 2, sales_year2, width, label="2021", color="darkorange")
+    ax1.set_xlabel("Mesos")
+    ax1.set_ylabel("Vendes mensuals")
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(months)
+    ax1.set_title("Comparació de Vendes Mensuals: 2020 vs 2021")
+
+    # Eix gemel: vendes acumulades
+    ax1_twin = ax1.twinx()
+    ax1_twin.plot(x, np.cumsum(sales_year1), color="navy", marker="o",
+                  linestyle="--", label="Acumulat 2020")
+    ax1_twin.plot(x, np.cumsum(sales_year2), color="firebrick", marker="s",
+                  linestyle="--", label="Acumulat 2021")
+    ax1_twin.set_ylabel("Vendes acumulades")
+
+    # Llegenda combinada dels dos eixos
+    h1, l1 = ax1.get_legend_handles_labels()
+    h2, l2 = ax1_twin.get_legend_handles_labels()
+    ax1.legend(h1 + h2, l1 + l2, loc="upper left")
+
+    # Gràfic de pastís: distribució de l'any 3
+    ax2.pie(sales_year3, labels=months, autopct="%1.1f%%", startangle=90)
+    ax2.set_title("Distribució de Vendes Mensuals per 2022")
+    ax2.axis("equal")
+
+    fig.tight_layout()
+    return fig, ax1, ax2
+
 
 
 # Para probar el código, descomenta las siguientes líneas
-# sales_2020 = np.random.randint(100, 500, 12)
-# sales_2021 = np.random.randint(100, 500, 12)
-# sales_2022 = np.random.randint(100, 500, 12)
-# months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+sales_2020 = np.random.randint(100, 500, 12)
+sales_2021 = np.random.randint(100, 500, 12)
+sales_2022 = np.random.randint(100, 500, 12)
+months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
-# if __name__ == "__main__":
-#     fig, ax1, ax2 = compare_monthly_sales(sales_2020, sales_2021, sales_2022, months)
-#     plt.show()
+if __name__ == "__main__":
+    fig, ax1, ax2 = compare_monthly_sales(sales_2020, sales_2021, sales_2022, months)
+    plt.show()
