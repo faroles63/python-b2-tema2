@@ -39,24 +39,48 @@ import matplotlib.pyplot as plt
 
 
 def plot_area_graph(df, column_name, ax=None):
-    # Write here your code
-    pass
+    diccionario_colores = {0: 'green', 1: 'red', 2: 'blue'}
+
+    if ax is None:
+        _, ax = plt.subplots()
+
+    for especie, color in diccionario_colores.items():
+        serie = df[column_name].where(df["target"] == especie, 0)
+        ax.fill_between(df.index, serie, color=color, alpha=0.6,
+                        label=f"Especie {especie}")
+
+    ax.set_xlabel("Índice")
+    ax.set_ylabel(column_name)
+    ax.set_title(f"Gráfico de área: {column_name}")
+    ax.legend()
 
 
 def plot_scatter_graph(df, column_name_x, column_name_y, ax=None):
-    # Write here your code
-    pass
+    diccionario_colores = {0: 'green', 1: 'red', 2: 'blue'}
+
+    if ax is None:
+        _, ax = plt.subplots()
+
+    for especie, color in diccionario_colores.items():
+        datos = df[df["target"] == especie]
+        ax.scatter(datos[column_name_x], datos[column_name_y],
+                   c=color, label=f"Especie {especie}")
+
+    ax.set_xlabel(column_name_x)
+    ax.set_ylabel(column_name_y)
+    ax.set_title(f"{column_name_x} vs {column_name_y}")
+    ax.legend()
 
 
 # Para probar el código, descomenta las siguientes líneas
-# if __name__ == "__main__":
-#     current_dir = Path(__file__).parent
-#     path_csv = current_dir / "data/iris_dataset.csv"
-#     dataframe = pd.read_csv(path_csv)
-#     fig, axs = plt.subplots(1, 2, figsize=(12, 6))
+if __name__ == "__main__":
+    current_dir = Path(__file__).parent
+    path_csv = current_dir / "data/iris_dataset.csv"
+    dataframe = pd.read_csv(path_csv)
+    fig, axs = plt.subplots(1, 2, figsize=(12, 6))
 
-#     plot_area_graph(dataframe, "petal length (cm)", ax=axs[0])
-#     plot_scatter_graph(dataframe, "sepal length (cm)", "sepal width (cm)", ax=axs[1])
+    plot_area_graph(dataframe, "petal length (cm)", ax=axs[0])
+    plot_scatter_graph(dataframe, "sepal length (cm)", "sepal width (cm)", ax=axs[1])
 
-#     plt.tight_layout()
-#     plt.show()
+    plt.tight_layout()
+    plt.show()

@@ -61,38 +61,62 @@ from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
 
 
 def create_meshgrid(X, resolution=0.02):
-    # Write here your code
-    pass
+    x_min, x_max = X[:, 0].min() - 1, X[:, 0].max() + 1
+    y_min, y_max = X[:, 1].min() - 1, X[:, 1].max() + 1
+    xx, yy = np.meshgrid(np.arange(x_min, x_max, resolution),
+                         np.arange(y_min, y_max, resolution))
+    return xx, yy
 
 
 def plot_decision_boundaries(ax, X, y, classifier, resolution=0.02):
-    # Write here your code
-    pass
+    xx, yy = create_meshgrid(X, resolution)
+    Z = classifier.predict(np.c_[xx.ravel(), yy.ravel()])
+    Z = Z.reshape(xx.shape)
+
+    colores = ListedColormap(['lightgreen', 'lightcoral', 'lightblue'])
+    ax.contourf(xx, yy, Z, alpha=0.4, cmap=colores)
+
+    puntos = ListedColormap(['green', 'red', 'blue'])
+    ax.scatter(X[:, 0], X[:, 1], c=y, cmap=puntos, edgecolor='k')
+
+    ax.set_xlim(xx.min(), xx.max())
+    ax.set_ylim(yy.min(), yy.max())
+    ax.set_xlabel("Característica 1")
+    ax.set_ylabel("Característica 2")
+    ax.set_title("Fronteras de decisión")
+    return ax
 
 
 def plot_confusion_matrix(ax, y_true, y_pred, classes):
-    # Write here your code
-    pass
+    cm = confusion_matrix(y_true, y_pred)
+    disp = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=classes)
+    disp.plot(ax=ax, cmap=plt.cm.Blues, colorbar=False)
+    ax.set_title("Matriz de confusión")
+    return ax
 
 
 def train_and_visualize(X, y):
-    # Write here your code
-    pass
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.3, random_state=42
+    )
+    classifier = KNeighborsClassifier(weights='uniform', metric='minkowski')
+    classifier.fit(X_train, y_train)
+    return X_train, X_test, y_train, y_test, classifier
 
 
 # Para probar el código, descomenta las siguientes líneas
-# if __name__ == "__main__":
-#     iris = datasets.load_iris()
-#     X = iris.data[:, :2]
-#     y = iris.target
+if __name__ == "__main__":
+    iris = datasets.load_iris()
+    X = iris.data[:, :2]
+    y = iris.target
 
-#     X_train, X_test, y_train, y_test, classifier = train_and_visualize(X, y)
+    X_train, X_test, y_train, y_test, classifier = train_and_visualize(X, y)
 
-#     fig, axs = plt.subplots(1, 2, figsize=(12, 5))
-#     plot_decision_boundaries(axs[0], X_train, y_train, classifier)
-#     plot_confusion_matrix(
-#         axs[1], y_test, classifier.predict(X_test), classes=iris.target_names
-#     )
+    fig, axs = plt.subplots(1, 2, figsize=(12, 5))
+    plot_decision_boundaries(axs[0], X_train, y_train, classifier)
+    plot_confusion_matrix(
+        axs[1], y_test, classifier.predict(X_test), classes=iris.target_names
+    )
 
-#     plt.tight_layout()
-#     plt.show()
+    plt.tight_layout()
+    plt.show()
