@@ -38,7 +38,6 @@ diferenciación por clase de vino.
 - Guardar en un archivo la figura que contiene el histograma, permitiendo su posterior recuperación y visualización
 sin regenerar los gráficos.
 """
-
 from sklearn.datasets import load_wine
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -50,28 +49,43 @@ from pandas.core.frame import DataFrame
 
 
 def create_histograms(df: DataFrame, features: List[str]) -> Figure:
-    # Write here your code
-    pass
+    features = list(features)
+    n_cols = 3
+    n_rows = (len(features) + n_cols - 1) // n_cols
+
+    fig, axes = plt.subplots(n_rows, n_cols, figsize=(5 * n_cols, 4 * n_rows))
+    axes = axes.flatten() if hasattr(axes, "flatten") else [axes]
+
+    for ax, feature in zip(axes, features):
+        sns.histplot(data=df, x=feature, hue="target", kde=True,
+                     element="step", ax=ax)
+        ax.set_title(f"Distribució de {feature}")
+
+    for ax in axes[len(features):]:
+        fig.delaxes(ax)
+
+    fig.suptitle("Histogrames per classe de vi", fontsize=16)
+    fig.tight_layout()
+    return fig
 
 
 def save_img_pickle(fig: Figure, filename: str) -> None:
-    # Write here your code
-    pass
+    with open(filename, "wb") as f:
+        pickle.dump(fig, f)
 
 
 def load_and_display_figure(filename: str) -> Figure:
-    # Write here your code
-    pass
+    with open(filename, "rb") as f:
+        fig = pickle.load(f)
+    return fig
 
 
-# Para probar el código, descomenta las siguientes líneas
-# if __name__ == "__main__":
-#     wine = load_wine()
-#     df_wine = pd.DataFrame(data=wine.data, columns=wine.feature_names)
-#     df_wine["target"] = pd.Categorical.from_codes(wine.target, wine.target_names)
+if __name__ == "__main__":
+    wine = load_wine()
+    df_wine = pd.DataFrame(data=wine.data, columns=wine.feature_names)
+    df_wine["target"] = pd.Categorical.from_codes(wine.target, wine.target_names)
 
-#     fig_histograms = create_histograms(df_wine, df_wine.columns[:6])
-#     is_saved = save_img_pickle(fig_histograms, "data/histograms_wine.pickle")
-#     print("Figure saved:", is_saved)
-#     fig_loaded = load_and_display_figure("data/histograms_wine.pickle")
-#     plt.show()
+    fig_histograms = create_histograms(df_wine, df_wine.columns[:6])
+    save_img_pickle(fig_histograms, "data/histograms_wine.pickle")
+    fig_loaded = load_and_display_figure("data/histograms_wine.pickle")
+    plt.show()

@@ -65,36 +65,52 @@ from sklearn.base import BaseEstimator
 def train_model(
     X: np.ndarray, y: np.ndarray, test_size: float = 0.3, random_state: int = 42
 ) -> Tuple[BaseEstimator, np.ndarray, np.ndarray]:
-    # Write here your code
-    pass
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=test_size, random_state=random_state, stratify=y
+    )
+    model = RandomForestClassifier(random_state=random_state)
+    model.fit(X_train, y_train)
+    return model, X_test, y_test
 
 
 def save_model(model: BaseEstimator, filename: str) -> bool:
-    # Write here your code
-    pass
+    try:
+        with open(filename, "wb") as f:
+            pickle.dump(model, f)
+        return True
+    except (OSError, pickle.PicklingError):
+        return False
 
 
 def load_model_and_predict(filename: str, X_test: np.ndarray) -> np.ndarray:
-    # Write here your code
-    pass
+    with open(filename, "rb") as f:
+        model = pickle.load(f)
+    return model.predict(X_test)
 
 
 def plot_feature_importance(
     model: BaseEstimator, feature_names: List[str], figsize: Tuple[int, int] = (12, 8)
 ) -> plt.Figure:
-    # Write here your code
-    pass
+    importances = model.feature_importances_
+    order = np.argsort(importances)
+    names = np.array(feature_names)[order]
 
+    fig, ax = plt.subplots(figsize=figsize)
+    ax.barh(names, importances[order], color="steelblue")
+    ax.set_xlabel("Importància")
+    ax.set_title("Importància de les característiques (Random Forest)")
+    fig.tight_layout()
+    return fig
 
 # Para probar el código, descomenta las siguientes líneas
-# if __name__ == "__main__":
-#     wine = load_wine()
-#     X = wine.data
-#     y = wine.target
+if __name__ == "__main__":
+    wine = load_wine()
+    X = wine.data
+    y = wine.target
 
-#     model, X_test, y_test = train_model(X, y)
-#     filename = "wine_model.pickle"
-#     is_saved = save_model(model, filename)
-#     print("Model saved:", is_saved)
-#     fig = plot_feature_importance(model, wine.feature_names)
-#     plt.show()
+    model, X_test, y_test = train_model(X, y)
+    filename = "wine_model.pickle"
+    is_saved = save_model(model, filename)
+    print("Model saved:", is_saved)
+    fig = plot_feature_importance(model, wine.feature_names)
+    plt.show()
